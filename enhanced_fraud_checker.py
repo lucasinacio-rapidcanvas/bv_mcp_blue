@@ -6,10 +6,15 @@ Integra serviços da Receita Federal, Google Places e JusBrasil
 
 import asyncio
 import json
+import os
 import re
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 import warnings
+from dotenv import load_dotenv
+
+# Carrega variáveis de ambiente
+load_dotenv()
 warnings.filterwarnings('ignore')
 
 # Importa os serviços reais
@@ -538,10 +543,10 @@ class EnhancedDealerFraudChecker:
             recommendation = 'CNPJ aprovado com monitoramento recomendado'
         elif final_score <= 75:
             risk_level = 'ALTO'
-            recommendation = '🚨 CUIDADO - Investigar mais profundamente antes de negociar'
+            recommendation = 'CUIDADO - Investigar mais profundamente antes de negociar'
         else:
             risk_level = 'CRÍTICO'
-            recommendation = '❌ NÃO RECOMENDADO - Alto risco identificado'
+            recommendation = 'NÃO RECOMENDADO - Alto risco identificado'
         
         # Próximos passos
         next_steps = []
@@ -573,7 +578,7 @@ async def main():
     # Teste com CNPJ válido
     test_cnpj = "11.222.333/0001-81"
     
-    print("🔍 Testando Enhanced Dealer Fraud Checker...")
+    print("Testando Enhanced Dealer Fraud Checker...")
     result = await checker.comprehensive_check(test_cnpj)
     
     print(f"Status: {result.get('status')}")

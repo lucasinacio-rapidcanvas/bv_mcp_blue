@@ -242,7 +242,7 @@ Seja ESPECÍFICO e use valores/datas plausíveis para o contexto brasileiro."""
         # Primeiro tenta buscar no cache
         cached_data = self._get_from_cache(self.rf_cache_file, clean_cnpj)
         if cached_data:
-            logger.info(f"📋 Dados encontrados no cache para CNPJ {formatted_cnpj}")
+            logger.info(f"Dados encontrados no cache para CNPJ {formatted_cnpj}")
             return {
                 "cnpj": formatted_cnpj,
                 "cnpj_valid": True,
@@ -265,7 +265,7 @@ Seja ESPECÍFICO e use valores/datas plausíveis para o contexto brasileiro."""
             }
         
         # Se não encontrou no cache, usa a API como fallback
-        logger.info(f"🌐 Dados não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
+        logger.info(f"Dados não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
         
         prompt = f"""
 Verifique a situação oficial do CNPJ {formatted_cnpj} como lojista de veículos.
@@ -350,7 +350,7 @@ RETORNE JSON:
         # Primeiro tenta buscar no cache do Google Places
         cached_data = self._get_from_cache(self.gplaces_cache_file, formatted_cnpj)
         if cached_data:
-            logger.info(f"📋 Dados de reputação encontrados no cache para CNPJ {formatted_cnpj}")
+            logger.info(f"Dados de reputação encontrados no cache para CNPJ {formatted_cnpj}")
             return {
                 "cnpj": formatted_cnpj,
                 "company_name": cached_data.get("name", company_name or "N/A"),
@@ -369,7 +369,7 @@ RETORNE JSON:
             }
         
         # Se não encontrou no cache, usa a API como fallback
-        logger.info(f"🌐 Dados de reputação não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
+        logger.info(f"Dados de reputação não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
         
         search_terms = f'CNPJ {formatted_cnpj}'
         if company_name:
@@ -448,7 +448,7 @@ RETORNE JSON:
         # Primeiro tenta buscar no cache do JusBrasil
         cached_data = self._get_from_cache(self.jusbrasil_cache_file, clean_cnpj)
         if cached_data:
-            logger.info(f"📋 Dados legais encontrados no cache para CNPJ {formatted_cnpj}")
+            logger.info(f"Dados legais encontrados no cache para CNPJ {formatted_cnpj}")
             return {
                 "cnpj": formatted_cnpj,
                 "company_name": company_name or "N/A",
@@ -466,7 +466,7 @@ RETORNE JSON:
             }
         
         # Se não encontrou no cache, usa a API como fallback
-        logger.info(f"🌐 Dados legais não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
+        logger.info(f"Dados legais não encontrados no cache, usando API como fallback para CNPJ {formatted_cnpj}")
         
         search_terms = f'CNPJ {formatted_cnpj}'
         if company_name:
@@ -1242,7 +1242,7 @@ Exemplo: comprehensive_dealer_check com cnpj "11222333000181"
 NOVO: Usa cache para todas as consultas, fallback API quando necessário
 ```
 
-## 📋 Fluxo Recomendado OTIMIZADO
+## Fluxo Recomendado OTIMIZADO
 
 ### **Para Compra de Veículo**
 1. **Validar CNPJ** do lojista (instantâneo)

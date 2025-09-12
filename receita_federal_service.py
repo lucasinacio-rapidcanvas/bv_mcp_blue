@@ -13,6 +13,10 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Any
 import re
 import warnings
+from dotenv import load_dotenv
+
+# Carrega variáveis de ambiente
+load_dotenv()
 warnings.filterwarnings('ignore')
 
 

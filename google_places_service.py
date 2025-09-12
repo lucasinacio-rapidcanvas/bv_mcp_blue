@@ -150,9 +150,16 @@ class GooglePlacesService:
                 except:
                     pass
         
-        # Se não usar API, retorna apenas cache
+        # Se não usar API, retorna cache ou gera dados simulados
         if not self.use_api:
-            return self.places_cache.get(cache_key, {'error': 'Dados não disponíveis no cache'})
+            if cache_key in self.places_cache:
+                return self.places_cache[cache_key]
+            else:
+                # Gera dados simulados quando não há cache e API está desabilitada
+                simulated_data = self._generate_simulated_places_data(company_name, address, cache_key)
+                self.places_cache[cache_key] = simulated_data
+                self._save_cache()
+                return simulated_data
         
         # Prepara query de busca
         search_query = self._clean_search_query(company_name, address)
@@ -537,6 +544,21 @@ class GooglePlacesService:
         
         return enriched_df
     
+    def clear_cache(self):
+        """Limpa todo o cache"""
+        self.places_cache = {}
+        self._save_cache()
+        print("Cache do Google Places limpo com sucesso!")
+    
+    def remove_from_cache(self, cache_key: str):
+        """Remove uma entrada específica do cache"""
+        if cache_key in self.places_cache:
+            del self.places_cache[cache_key]
+            self._save_cache()
+            print(f"Entrada {cache_key} removida do cache!")
+        else:
+            print(f"Entrada {cache_key} não encontrada no cache")
+    
     def get_cache_stats(self) -> Dict[str, Any]:
         """Retorna estatísticas do cache"""
         total_entries = len(self.places_cache)
@@ -579,30 +601,47 @@ class GooglePlacesService:
         import hashlib
         import random
         
-        # Usa o nome da empresa como seed para gerar dados consistentes
-        seed = int(hashlib.md5(company_name.encode()).hexdigest()[:8], 16)
+        # Usa o cache_key (CNPJ) como seed para gerar dados consistentes por CNPJ
+        seed_text = cache_key or company_name
+        seed = int(hashlib.md5(seed_text.encode()).hexdigest()[:8], 16)
         random.seed(seed)
         
-        # 80% das empresas têm presença no Google
-        has_presence = random.random() < 0.8
+        # 85% das empresas têm presença no Google (mais realístico)
+        has_presence = random.random() < 0.85
         
         if not has_presence:
+            # Varia o status para empresas sem presença
+            status_options = ['CLOSED_TEMPORARILY', 'OPERATIONAL', 'CLOSED_PERMANENTLY']
+            weights = [0.3, 0.5, 0.2]  # 30% temp closed, 50% operational, 20% permanently closed
+            business_status = random.choices(status_options, weights=weights)[0]
+            
+            # Score varia baseado no status
+            if business_status == 'OPERATIONAL':
+                risk_score = random.randint(30, 60)  # Médio risco
+                risk_level = 'MÉDIO'
+                risk_factors = ['Pouca presença online', 'Poucas avaliações disponíveis']
+            elif business_status == 'CLOSED_TEMPORARILY':
+                risk_score = random.randint(50, 75)  # Alto risco
+                risk_level = 'ALTO'
+                risk_factors = ['Status fechado temporariamente', 'Ausência de reviews recentes']
+            else:  # CLOSED_PERMANENTLY
+                risk_score = random.randint(70, 90)  # Crítico
+                risk_level = 'CRÍTICO'
+                risk_factors = ['Negócio fechado permanentemente', 'Alto risco operacional']
+            
             return {
                 'name': company_name,
                 'formatted_address': address or 'Endereço não disponível',
-                'business_status': 'CLOSED_TEMPORARILY',
+                'business_status': business_status,
                 'g_rating': None,
                 'g_user_ratings_total': 0,
                 'g_reviews': [],
                 'g_phone': None,
                 'g_website': None,
                 'place_id': f"simulated_place_{cache_key}",
-                'g_risk_score': random.randint(60, 85),
-                'g_risk_level': 'ALTO',
-                'g_risk_factors': [
-                    'Negócio sem presença online significativa',
-                    'Ausência de reviews recentes'
-                ],
+                'g_risk_score': risk_score,
+                'g_risk_level': risk_level,
+                'g_risk_factors': risk_factors,
                 'query_date': datetime.now().isoformat(),
                 'data_source': 'Google Places API (Simulado - API indisponível)',
                 'status': 'simulated',
@@ -610,8 +649,13 @@ class GooglePlacesService:
             }
         else:
             # Gera dados realísticos para empresa com presença online
-            rating = round(random.uniform(3.5, 4.8), 1)
-            num_reviews = random.randint(10, 500)
+            rating = round(random.uniform(2.1, 4.9), 1)  # Range mais amplo para variação
+            num_reviews = random.randint(5, 500)
+            
+            # Status variado mesmo para empresas com presença
+            status_weights = [0.7, 0.2, 0.1]  # 70% operational, 20% temp closed, 10% perm closed
+            business_status = random.choices(['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY'], 
+                                           weights=status_weights)[0]
             
             # Gera telefone brasileiro simulado
             phone = f"({random.randint(11, 85)}) {random.randint(9000, 9999)}-{random.randint(1000, 9999)}"
@@ -630,40 +674,70 @@ class GooglePlacesService:
                 "Serviço de qualidade, voltarei sempre.",
                 "Bom custo-benefício.",
                 "Atendimento poderia ser melhor.",
-                "Experiência satisfatória no geral."
+                "Experiência satisfatória no geral.",
+                "Tive alguns problemas, mas resolveram.",
+                "Não recomendo, experiência ruim.",
+                "Excelente! Super indico!"
             ]
             
             reviews = []
             for i in range(min(5, num_reviews)):
                 reviews.append({
                     'author_name': f"Cliente {i+1}",
-                    'rating': random.randint(3, 5),
+                    'rating': max(1, min(5, int(rating) + random.randint(-1, 1))),
                     'text': random.choice(review_texts),
                     'time': datetime.now().timestamp() - random.randint(0, 365*24*3600)
                 })
             
-            # Calcula risk score baseado na avaliação
+            # Calcula risk score baseado na avaliação E status
+            base_risk = 0
+            risk_factors = []
+            
+            # Risco por rating
             if rating >= 4.5:
-                risk_score = random.randint(10, 25)
-                risk_level = 'BAIXO'
-                risk_factors = []
+                base_risk += random.randint(5, 15)
             elif rating >= 4.0:
-                risk_score = random.randint(25, 40)
-                risk_level = 'BAIXO'
-                risk_factors = []
+                base_risk += random.randint(15, 30)
             elif rating >= 3.5:
-                risk_score = random.randint(40, 60)
-                risk_level = 'MÉDIO'
-                risk_factors = ['Rating moderado']
+                base_risk += random.randint(30, 50)
+                risk_factors.append('Rating moderado')
+            elif rating >= 3.0:
+                base_risk += random.randint(50, 70)
+                risk_factors.append('Rating baixo')
             else:
-                risk_score = random.randint(60, 80)
+                base_risk += random.randint(70, 85)
+                risk_factors.append('Rating muito baixo')
+                risk_factors.append('Possíveis problemas de atendimento')
+            
+            # Risco por status
+            if business_status == 'CLOSED_TEMPORARILY':
+                base_risk += random.randint(20, 35)
+                risk_factors.append('Status fechado temporariamente')
+            elif business_status == 'CLOSED_PERMANENTLY':
+                base_risk += random.randint(40, 60)
+                risk_factors.append('Negócio fechado permanentemente')
+            
+            # Risco por poucas reviews
+            if num_reviews < 10:
+                base_risk += random.randint(10, 20)
+                risk_factors.append('Poucas avaliações disponíveis')
+            
+            risk_score = min(base_risk, 100)
+            
+            # Define risk level baseado no score final
+            if risk_score <= 25:
+                risk_level = 'BAIXO'
+            elif risk_score <= 50:
+                risk_level = 'MÉDIO'
+            elif risk_score <= 75:
                 risk_level = 'ALTO'
-                risk_factors = ['Rating baixo', 'Possíveis problemas de atendimento']
+            else:
+                risk_level = 'CRÍTICO'
             
             return {
                 'name': company_name,
                 'formatted_address': address or f"Rua {company_name}, 123, Centro",
-                'business_status': 'OPERATIONAL',
+                'business_status': business_status,
                 'g_rating': rating,
                 'g_user_ratings_total': num_reviews,
                 'g_reviews': reviews,

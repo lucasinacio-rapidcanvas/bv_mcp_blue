@@ -1137,7 +1137,7 @@ Exemplo: comprehensive_dealer_check com cnpj "11222333000181"
          e company_name "AutoCenter ABC"
 ```
 
-## 📋 Fluxo Recomendado
+## Fluxo Recomendado
 
 ### **Para Compra de Veículo**
 1. **Validar CNPJ** do lojista

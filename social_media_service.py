@@ -5,12 +5,17 @@ Analisa Facebook, Instagram e outras redes sociais para lojistas de veículos
 """
 
 import json
+import os
 import random
 import time
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 import urllib.parse
 import re
+from dotenv import load_dotenv
+
+# Carrega variáveis de ambiente
+load_dotenv()
 
 
 class SocialMediaService:
