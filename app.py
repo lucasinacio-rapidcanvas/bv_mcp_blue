@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-🚗 Sistema Avançado de Verificação de Fraude em Lojistas de Veículos
+Sistema Avançado de Verificação de Fraude em Lojistas de Veículos
 Interface Web Aprimorada usando Streamlit com visualizações detalhadas
 VERSÃO INTEGRADA COMPLETA - Com todas as funcionalidades das duas versões
 """
@@ -24,329 +24,12 @@ from social_media_service import SocialMediaService
 
 # Configuração da página
 st.set_page_config(
-    page_title="🏦 BV - Verificação de Fraude | Lojistas de Veículos",
+    page_title="BV - Verificação de Fraude | Lojistas de Veículos",
     page_icon="🏦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# CSS customizado com paleta BV
-st.markdown("""
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-    :root {
-        --bv-blue-primary: #3B4FFF;
-        --bv-blue-secondary: #2E3A8C;
-        --bv-cyan: #00D4FF;
-        --bv-black: #000000;
-        --bv-white: #FFFFFF;
-        --bv-gray-light: #F8F9FA;
-        --bv-gray-medium: #E9ECEF;
-    }
-    
-    * {
-        font-family: 'Inter', sans-serif;
-    }
-    
-    /* Streamlit sidebar customização */
-    .css-1d391kg {
-        background: var(--bv-gray-light);
-    }
-    
-    /* Main content area */
-    .main .block-container {
-        background: var(--bv-white);
-        padding-top: 2rem;
-    }
-    
-    .main-header {
-        background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-blue-secondary) 100%);
-        padding: 2rem;
-        border-radius: 15px;
-        color: var(--bv-white);
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 30px rgba(59, 79, 255, 0.2);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .main-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 200px;
-        height: 200px;
-        background: var(--bv-cyan);
-        opacity: 0.1;
-        border-radius: 50%;
-        transform: translate(50px, -50px);
-    }
-    
-    .main-header h1 {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        color: var(--bv-white);
-        position: relative;
-        z-index: 1;
-    }
-    
-    /* BV Logo Style */
-    .bv-logo {
-        display: inline-block;
-        font-weight: 900;
-        font-size: 2rem;
-        background: var(--bv-cyan);
-        color: var(--bv-white);
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-        margin-right: 1rem;
-    }
-    
-    .metric-card {
-        background: var(--bv-white);
-        padding: 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px rgba(59, 79, 255, 0.1);
-        border-left: 4px solid var(--bv-blue-primary);
-        margin: 1rem 0;
-        transition: transform 0.2s;
-        border: 1px solid var(--bv-gray-medium);
-    }
-    
-    .metric-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 16px rgba(59, 79, 255, 0.15);
-        border-left-color: var(--bv-cyan);
-    }
-    
-    .info-card {
-        background: linear-gradient(135deg, var(--bv-gray-light) 0%, var(--bv-gray-medium) 100%);
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin: 1rem 0;
-        border: 1px solid var(--bv-blue-primary);
-    }
-    
-    .warning-card {
-        background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
-        border: 2px solid #FF9800;
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px rgba(255, 152, 0, 0.2);
-    }
-    
-    .danger-card {
-        background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
-        border: 2px solid #F44336;
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
-    }
-    
-    .success-card {
-        background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
-        border: 2px solid #4CAF50;
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
-    }
-    
-    .detail-section {
-        background: var(--bv-white);
-        padding: 2rem;
-        border-radius: 12px;
-        margin: 1.5rem 0;
-        box-shadow: 0 4px 6px rgba(59, 79, 255, 0.08);
-        border: 1px solid var(--bv-gray-medium);
-    }
-    
-    .detail-section h3 {
-        color: var(--bv-blue-secondary);
-        margin-bottom: 1.5rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 3px solid var(--bv-cyan);
-        font-weight: 600;
-    }
-    
-    /* Buttons customização */
-    .stButton > button {
-        background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
-        border: none;
-        color: var(--bv-white);
-        font-weight: 600;
-        border-radius: 25px;
-        padding: 0.75rem 2rem;
-        box-shadow: 0 4px 12px rgba(59, 79, 255, 0.3);
-        transition: all 0.3s ease;
-    }
-    
-    .stButton > button:hover {
-        background: linear-gradient(135deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(59, 79, 255, 0.4);
-    }
-    
-    /* Sidebar buttons */
-    .css-1q1n0ol > button {
-        background: var(--bv-blue-primary);
-        color: var(--bv-white);
-        border: none;
-        border-radius: 20px;
-    }
-    
-    .risk-badge {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        border-radius: 25px;
-        font-weight: 700;
-        text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .risk-low { 
-        background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
-        color: var(--bv-white);
-        box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
-    }
-    
-    .risk-medium { 
-        background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
-        color: var(--bv-white);
-        box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
-    }
-    
-    .risk-high { 
-        background: linear-gradient(135deg, #FF5722 0%, #FF8A65 100%);
-        color: var(--bv-white);
-        box-shadow: 0 2px 8px rgba(255, 87, 34, 0.3);
-    }
-    
-    .risk-critical { 
-        background: linear-gradient(135deg, #F44336 0%, var(--bv-black) 100%);
-        color: var(--bv-white);
-        box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);
-    }
-    
-    .stat-number {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: var(--bv-blue-primary);
-        text-shadow: 0 2px 4px rgba(59, 79, 255, 0.1);
-    }
-    
-    .stat-label {
-        color: var(--bv-blue-secondary);
-        font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-weight: 600;
-    }
-    
-    /* Tabs customização */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background: var(--bv-gray-light);
-        border-radius: 25px;
-        padding: 0.5rem;
-    }
-    
-    .stTabs [data-baseweb="tab"] {
-        background: transparent;
-        border-radius: 20px;
-        color: var(--bv-blue-secondary);
-        font-weight: 600;
-        border: 2px solid transparent;
-    }
-    
-    .stTabs [aria-selected="true"] {
-        background: var(--bv-blue-primary);
-        color: var(--bv-white);
-        border-color: var(--bv-cyan);
-    }
-    
-    /* Progress bars */
-    .stProgress .st-bo {
-        background: var(--bv-cyan);
-    }
-    
-    /* Metrics */
-    [data-testid="metric-container"] {
-        background: var(--bv-white);
-        border: 2px solid var(--bv-gray-medium);
-        padding: 1rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(59, 79, 255, 0.05);
-    }
-    
-    [data-testid="metric-container"]:hover {
-        border-color: var(--bv-cyan);
-        box-shadow: 0 4px 12px rgba(0, 212, 255, 0.15);
-    }
-    
-    /* Expander customização */
-    .streamlit-expanderHeader {
-        background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
-        color: var(--bv-white);
-        border-radius: 12px;
-        font-weight: 600;
-    }
-    
-    /* Footer BV Style */
-    .bv-footer {
-        background: linear-gradient(135deg, var(--bv-blue-secondary) 0%, var(--bv-black) 100%);
-        color: var(--bv-white);
-        padding: 2rem;
-        border-radius: 15px;
-        margin-top: 3rem;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .bv-footer::before {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 4px;
-        background: linear-gradient(90deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
-    }
-    
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-        background: var(--bv-gray-light);
-    }
-    
-    ::-webkit-scrollbar-thumb {
-        background: linear-gradient(180deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
-        border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(180deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# Header principal com identidade BV
-st.markdown("""
-<div class="main-header">
-    <span class="bv-logo">BV</span>
-    <h1>Sistema de Verificação de Fraude</h1>
-    <p style="font-size: 1.2rem; margin-bottom: 1rem; position: relative; z-index: 1;">Análise completa e detalhada de confiabilidade para lojistas de veículos no Brasil</p>
-</div>
-""", unsafe_allow_html=True)
 
 def init_session_state():
     """Inicializa o session state do Streamlit"""
@@ -383,19 +66,19 @@ def run_async_operation(coro):
 def humanize_business_status(status):
     """Converte status do Google Places para linguagem amigável"""
     status_map = {
-        'OPERATIONAL': '🟢 Funcionando',
-        'CLOSED_TEMPORARILY': '🟡 Fechado Temporariamente', 
-        'CLOSED_PERMANENTLY': '🔴 Fechado Definitivamente',
-        'UNKNOWN': '❓ Status Desconhecido',
-        'OPEN': '🟢 Aberto',
-        'CLOSED': '🔴 Fechado',
-        'N/A': '❓ Não Informado'
+        'OPERATIONAL': 'Funcionando',
+        'CLOSED_TEMPORARILY': 'Fechado Temporariamente',
+        'CLOSED_PERMANENTLY': 'Fechado Definitivamente',
+        'UNKNOWN': 'Status Desconhecido',
+        'OPEN': 'Aberto',
+        'CLOSED': 'Fechado',
+        'N/A': 'Não Informado'
     }
     return status_map.get(status, f'❓ {status}')
 
-# Função para criar gráfico de gauge para score
-def create_gauge_chart(value, title="Score"):
-    """Cria um gráfico de gauge para mostrar scores"""
+# Função para criar gráfico de gauge para score de confiança
+def create_gauge_chart(value, title="Score de Confiança"):
+    """Cria um gráfico de gauge para mostrar score de confiança"""
     fig = go.Figure(go.Indicator(
         mode = "gauge+number+delta",
         value = value,
@@ -428,13 +111,13 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
     """Exibe dados de forma muito mais detalhada e organizada"""
     
     if data_type == "Status Oficial":
-        st.markdown("### 🏢 Informações Oficiais da Empresa")
+        st.markdown("### Informações Oficiais da Empresa")
         
         # Criar colunas para informações básicas
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            st.markdown("#### 📋 Dados Cadastrais")
+            st.markdown("#### Dados Cadastrais")
             st.write(f"**Razão Social:** {data.get('razao_social', 'N/A')}")
             st.write(f"**Nome Fantasia:** {data.get('nome_fantasia', 'N/A')}")
             st.write(f"**CNPJ:** {data.get('cnpj', 'N/A')}")
@@ -442,7 +125,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
             st.write(f"**Anos em Funcionamento:** {data.get('anos_funcionamento', 'N/A')}")
         
         with col2:
-            st.markdown("#### 💼 Informações Empresariais")
+            st.markdown("#### Informações Empresariais")
             st.write(f"**Situação Cadastral:** {data.get('situacao_cadastral', 'N/A')}")
             st.write(f"**Capital Social:** {data.get('capital_social', 'N/A')}")
             st.write(f"**Porte:** {data.get('porte_empresa', 'N/A')}")
@@ -450,51 +133,51 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
             st.write(f"**CNAE Adequado:** {data.get('adequacao_cnae', 'N/A')}")
         
         with col3:
-            st.markdown("#### 📍 Localização")
+            st.markdown("#### Localização")
             st.write(f"**Endereço:** {data.get('endereco', 'N/A')}")
             
             # Sócios
             if data.get('socios'):
-                st.markdown("#### 👥 Quadro Societário")
+                st.markdown("#### Quadro Societário")
                 for socio in data['socios']:
                     st.write(f"• {socio}")
         
         # Status Summary
         if data.get('status_summary'):
-            st.markdown("#### 📊 Resumo da Situação")
+            st.markdown("#### Resumo da Situação")
             st.info(data['status_summary'])
         
         # Red Flags
         if data.get('red_flags') and len(data['red_flags']) > 0:
-            st.markdown("#### 🚩 Alertas Identificados")
+            st.markdown("#### Alertas Identificados")
             for flag in data['red_flags']:
-                st.error(f"⚠️ {flag}")
+                st.error(f"ALERTA: {flag}")
     
     elif data_type == "Reputação Online":
-        st.markdown("### ⭐ Análise Detalhada de Reputação")
+        st.markdown("### Análise Detalhada de Reputação")
         
-        # Score de reputação com gauge
+        # Score de confiança com gauge
         if data.get('reputation_score', 'N/A') != 'N/A':
             try:
                 score = int(data['reputation_score'])
                 col1, col2 = st.columns([1, 2])
                 with col1:
-                    fig = create_gauge_chart(score, "Score de Reputação")
+                    fig = create_gauge_chart(score, "Score de Confiança")
                     st.plotly_chart(fig, use_container_width=True)
                 with col2:
-                    st.markdown("#### 📊 Resumo da Reputação")
+                    st.markdown("#### Resumo da Reputação")
                     st.write(data.get('reputation_summary', 'N/A'))
             except:
                 st.info(f"Score de Reputação: {data.get('reputation_score', 'N/A')}")
         
         # Métricas detalhadas
-        st.markdown("#### 📈 Métricas de Avaliação")
+        st.markdown("#### Métricas de Avaliação")
         col1, col2, col3, col4 = st.columns(4)
         
         with col1:
             google_rating = data.get('google_rating', 'N/A')
             if google_rating != 'N/A':
-                st.metric("Google Rating", f"⭐ {google_rating}")
+                st.metric("Google Rating", f"{google_rating}/5")
             else:
                 st.metric("Google Rating", "N/A")
         
@@ -513,7 +196,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
         
         # Problemas principais
         if data.get('main_issues') and len(data['main_issues']) > 0:
-            st.markdown("#### 🔍 Principais Problemas Reportados")
+            st.markdown("#### Principais Problemas Reportados")
             cols = st.columns(2)
             for i, issue in enumerate(data['main_issues']):
                 with cols[i % 2]:
@@ -521,18 +204,18 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
         
         # Red flags
         if data.get('red_flags') and len(data['red_flags']) > 0:
-            st.markdown("#### 🚨 Alertas Críticos")
+            st.markdown("#### Alertas Críticos")
             for flag in data['red_flags']:
-                st.error(f"⚠️ {flag}")
+                st.error(f"ALERTA: {flag}")
         
         # Fontes consultadas
         if data.get('sources_checked'):
-            st.markdown("#### 📚 Fontes Consultadas")
+            st.markdown("#### Fontes Consultadas")
             sources_str = " | ".join(data['sources_checked'])
-            st.success(f"✅ {sources_str}")
+            st.success(f"VERIFICADO: {sources_str}")
     
     elif data_type == "Questões Legais":
-        st.markdown("### ⚖️ Análise Legal Detalhada")
+        st.markdown("### Análise Legal Detalhada")
         
         # Risk Level com visual destacado
         risk_level = data.get('risk_level', 'N/A')
@@ -551,7 +234,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
                 st.write(data.get('legal_summary', 'N/A'))
         
         # Processos detalhados
-        st.markdown("#### 📑 Processos e Investigações")
+        st.markdown("#### Processos e Investigações")
         
         process_data = {
             'Tipo': [],
@@ -586,52 +269,52 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
             st.plotly_chart(fig, use_container_width=True)
             
             # Tabela detalhada
-            st.markdown("##### 📋 Detalhamento Completo")
+            st.markdown("##### Detalhamento Completo")
             for _, row in df.iterrows():
-                tipo_emoji = {
-                    'Criminal': '🚔',
-                    'Cível': '⚖️',
-                    'Investigação': '🔍',
-                    'Sanção/Multa': '💰'
-                }.get(row['Tipo'], '📄')
-                
-                st.markdown(f"**{tipo_emoji} {row['Tipo']}:**")
+                tipo_label = {
+                    'Criminal': 'Criminal',
+                    'Cível': 'Cível',
+                    'Investigação': 'Investigação',
+                    'Sanção/Multa': 'Sanção/Multa'
+                }.get(row['Tipo'], row['Tipo'])
+
+                st.markdown(f"**{tipo_label}:**")
                 st.write(row['Detalhes'])
                 st.markdown("---")
         
         # Indicadores de fraude
         if data.get('fraud_indicators') and len(data['fraud_indicators']) > 0:
-            st.markdown("#### 🚨 Indicadores de Fraude")
+            st.markdown("#### Indicadores de Fraude")
             for indicator in data['fraud_indicators']:
-                st.error(f"⚠️ {indicator}")
+                st.error(f"ALERTA: {indicator}")
         
         # Fontes consultadas
         if data.get('sources_found'):
-            st.markdown("#### 📚 Fontes Legais Consultadas")
+            st.markdown("#### Fontes Legais Consultadas")
             cols = st.columns(3)
             for i, source in enumerate(data['sources_found']):
                 with cols[i % 3]:
-                    st.info(f"📌 {source}")
+                    st.info(f"{source}")
     
     elif data_type == "Redes Sociais":
-        st.markdown("### 📱 Análise de Redes Sociais")
+        st.markdown("### Análise de Redes Sociais")
         
-        # Score de presença digital com gauge
+        # Score de confiança digital com gauge
         if data.get('social_presence_score', 'N/A') != 'N/A':
             try:
                 score = int(data['social_presence_score'])
                 col1, col2 = st.columns([1, 2])
                 with col1:
-                    fig = create_gauge_chart(score, "Score Presença Digital")
+                    fig = create_gauge_chart(score, "Score de Confiança Digital")
                     st.plotly_chart(fig, use_container_width=True)
                 with col2:
-                    st.markdown("#### 📊 Resumo da Análise")
+                    st.markdown("#### Resumo da Análise")
                     st.write(data.get('analysis_summary', 'N/A'))
             except:
                 st.info(f"Score de Presença Digital: {data.get('social_presence_score', 'N/A')}")
         
         # Métricas gerais
-        st.markdown("#### 📈 Métricas Gerais")
+        st.markdown("#### Métricas Gerais")
         col1, col2, col3, col4 = st.columns(4)
         
         with col1:
@@ -653,7 +336,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
         # Detalhes das plataformas
         social_profiles = data.get('social_profiles', {})
         if social_profiles:
-            st.markdown("#### 🌐 Perfis por Plataforma")
+            st.markdown("#### Perfis por Plataforma")
             
             # Criar tabs para cada plataforma
             platform_names = list(social_profiles.keys())
@@ -666,7 +349,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
             for i, (platform, profile_data) in enumerate(social_profiles.items()):
                 with platform_tabs[i]:
                     if platform == 'facebook':
-                        st.markdown("#### 📘 Facebook")
+                        st.markdown("#### Facebook")
                         col1, col2 = st.columns(2)
                         with col1:
                             st.write(f"**URL:** {profile_data.get('url', 'N/A')}")
@@ -676,10 +359,10 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
                             st.write(f"**Reviews:** {profile_data.get('reviews_count', 0)}")
                             st.write(f"**Última Postagem:** {profile_data.get('last_post', 'N/A')}")
                             if profile_data.get('verified', False):
-                                st.success("✅ Verificado")
+                                st.success("VERIFICADO")
                     
                     elif platform == 'instagram':
-                        st.markdown("#### 📸 Instagram")
+                        st.markdown("#### Instagram")
                         col1, col2 = st.columns(2)
                         with col1:
                             st.write(f"**URL:** {profile_data.get('url', 'N/A')}")
@@ -691,7 +374,7 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
                             st.write(f"**Última Postagem:** {profile_data.get('last_post', 'N/A')}")
                     
                     elif platform == 'linkedin':
-                        st.markdown("#### 💼 LinkedIn")
+                        st.markdown("#### LinkedIn")
                         col1, col2 = st.columns(2)
                         with col1:
                             st.write(f"**URL:** {profile_data.get('url', 'N/A')}")
@@ -703,28 +386,28 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
                     # Nível de atividade para todas as plataformas
                     activity_level = profile_data.get('activity_level', 'N/A')
                     if activity_level == 'MUITO_ALTO':
-                        st.success(f"🟢 Atividade: {activity_level}")
+                        st.success(f"Atividade: {activity_level}")
                     elif activity_level == 'ALTO':
-                        st.info(f"🔵 Atividade: {activity_level}")
+                        st.info(f"Atividade: {activity_level}")
                     elif activity_level == 'MÉDIO':
-                        st.warning(f"🟡 Atividade: {activity_level}")
+                        st.warning(f"Atividade: {activity_level}")
                     else:
-                        st.error(f"🔴 Atividade: {activity_level}")
+                        st.error(f"Atividade: {activity_level}")
         
         # Red flags
         if data.get('red_flags') and len(data['red_flags']) > 0:
-            st.markdown("#### 🚨 Alertas Identificados")
+            st.markdown("#### Alertas Identificados")
             for flag in data['red_flags']:
-                st.error(f"⚠️ {flag}")
+                st.error(f"ALERTA: {flag}")
         
         # Recomendações
         if data.get('recommendations') and len(data['recommendations']) > 0:
-            st.markdown("#### 💡 Recomendações")
+            st.markdown("#### Recomendações")
             for recommendation in data['recommendations']:
                 st.info(f"• {recommendation}")
     
     elif data_type == "JusBrasil Criminal":
-        st.markdown("### ⚖️ Análise Criminal - JusBrasil")
+        st.markdown("### Análise Criminal - JusBrasil")
         
         # Risk Level com visual destacado
         risk_level = data.get('risk_level', 'N/A')
@@ -734,11 +417,11 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
             col1, col2 = st.columns([1, 2])
             with col1:
                 # Gauge chart para score
-                fig = create_gauge_chart(risk_score, "Score de Risco Criminal")
+                fig = create_gauge_chart(risk_score, "Score de Confiança Criminal")
                 st.plotly_chart(fig, use_container_width=True)
             
             with col2:
-                st.markdown("#### 📊 Análise de Risco")
+                st.markdown("#### Análise de Risco")
                 if risk_level == "BAIXO":
                     st.markdown('<div class="risk-badge risk-low">RISCO BAIXO</div>', unsafe_allow_html=True)
                 elif risk_level == "MÉDIO":
@@ -765,13 +448,13 @@ def display_detailed_data(data: Dict[str, Any], data_type: str):
         
         # Detalhes dos processos se existirem
         if data.get('process_details') and len(data['process_details']) > 0:
-            st.markdown("#### 📋 Detalhes dos Processos")
+            st.markdown("#### Detalhes dos Processos")
             df_processes = pd.DataFrame(data['process_details'])
             st.dataframe(df_processes, use_container_width=True)
         
         # Tipos de crime se existirem
         if tipos_crime:
-            st.markdown("#### 🚨 Tipos de Crime Identificados")
+            st.markdown("#### Tipos de Crime Identificados")
             for crime in tipos_crime:
                 st.warning(f"• {crime}")
 
@@ -780,32 +463,375 @@ def main():
     """
     Função principal do aplicativo Streamlit
     """
+    # CSS customizado com paleta BV
+    st.markdown("""
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bv-blue-primary: #3B4FFF;
+            --bv-blue-secondary: #2E3A8C;
+            --bv-cyan: #00D4FF;
+            --bv-black: #000000;
+            --bv-white: #FFFFFF;
+            --bv-gray-light: #F8F9FA;
+            --bv-gray-medium: #E9ECEF;
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Streamlit sidebar customização */
+        .css-1d391kg {
+            background: var(--bv-gray-light);
+        }
+        
+        /* Main content area */
+        .main .block-container {
+            background: var(--bv-white);
+            padding-top: 2rem;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-blue-secondary) 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            color: var(--bv-white);
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(59, 79, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: var(--bv-cyan);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(50px, -50px);
+        }
+        
+        .main-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--bv-white);
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* BV Logo Style */
+        .bv-logo {
+            display: inline-block;
+            font-weight: 900;
+            font-size: 2rem;
+            background: var(--bv-cyan);
+            color: var(--bv-white);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            margin-right: 1rem;
+        }
+
+        /* Centralizar logo no sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-logo img {
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .metric-card {
+            background: var(--bv-white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(59, 79, 255, 0.1);
+            border-left: 4px solid var(--bv-blue-primary);
+            margin: 1rem 0;
+            transition: transform 0.2s;
+            border: 1px solid var(--bv-gray-medium);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 79, 255, 0.15);
+            border-left-color: var(--bv-cyan);
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, var(--bv-gray-light) 0%, var(--bv-gray-medium) 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border: 1px solid var(--bv-blue-primary);
+        }
+        
+        .warning-card {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            border: 2px solid #FF9800;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            box-shadow: 0 4px 6px rgba(255, 152, 0, 0.2);
+        }
+        
+        .danger-card {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            border: 2px solid #F44336;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
+        }
+        
+        .success-card {
+            background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+            border: 2px solid #4CAF50;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
+        }
+        
+        .detail-section {
+            background: var(--bv-white);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(59, 79, 255, 0.08);
+            border: 1px solid var(--bv-gray-medium);
+        }
+        
+        .detail-section h3 {
+            color: var(--bv-blue-secondary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--bv-cyan);
+            font-weight: 600;
+        }
+        
+        /* Buttons customização */
+        .stButton > button {
+            background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
+            border: none;
+            color: var(--bv-white);
+            font-weight: 600;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            box-shadow: 0 4px 12px rgba(59, 79, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .stButton > button:hover {
+            background: linear-gradient(135deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 79, 255, 0.4);
+        }
+        
+        /* Sidebar buttons */
+        .css-1q1n0ol > button {
+            background: var(--bv-blue-primary);
+            color: var(--bv-white);
+            border: none;
+            border-radius: 20px;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .risk-low { 
+            background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+            color: var(--bv-white);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        .risk-medium { 
+            background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+            color: var(--bv-white);
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+        }
+        
+        .risk-high { 
+            background: linear-gradient(135deg, #FF5722 0%, #FF8A65 100%);
+            color: var(--bv-white);
+            box-shadow: 0 2px 8px rgba(255, 87, 34, 0.3);
+        }
+        
+        .risk-critical { 
+            background: linear-gradient(135deg, #F44336 0%, var(--bv-black) 100%);
+            color: var(--bv-white);
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--bv-blue-primary);
+            text-shadow: 0 2px 4px rgba(59, 79, 255, 0.1);
+        }
+        
+        .stat-label {
+            color: var(--bv-blue-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        
+        /* Tabs customização */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 8px;
+            background: var(--bv-gray-light);
+            border-radius: 25px;
+            padding: 0.5rem;
+        }
+        
+        .stTabs [data-baseweb="tab"] {
+            background: transparent;
+            border-radius: 20px;
+            color: var(--bv-blue-secondary);
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+        
+        .stTabs [aria-selected="true"] {
+            background: var(--bv-blue-primary);
+            color: var(--bv-white);
+            border-color: var(--bv-cyan);
+        }
+        
+        /* Progress bars */
+        .stProgress .st-bo {
+            background: var(--bv-cyan);
+        }
+        
+        /* Metrics */
+        [data-testid="metric-container"] {
+            background: var(--bv-white);
+            border: 2px solid var(--bv-gray-medium);
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(59, 79, 255, 0.05);
+        }
+        
+        [data-testid="metric-container"]:hover {
+            border-color: var(--bv-cyan);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.15);
+        }
+        
+        /* Expander customização */
+        .streamlit-expanderHeader {
+            background: linear-gradient(135deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
+            color: var(--bv-white);
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        /* Footer BV Style */
+        .bv-footer {
+            background: linear-gradient(135deg, var(--bv-blue-secondary) 0%, var(--bv-black) 100%);
+            color: #d1d5db !important;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bv-footer h3 {
+            color: #f3f4f6 !important;
+            font-weight: 600;
+        }
+
+        .bv-footer p {
+            color: #d1d5db !important;
+        }
+        
+        .bv-footer::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bv-gray-light);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--bv-blue-primary) 0%, var(--bv-cyan) 100%);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--bv-cyan) 0%, var(--bv-blue-primary) 100%);
+        }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # Header principal com identidade BV
+    st.markdown("""
+    <div class="main-header">
+        <span></span>
+        <h1>Sistema de Verificação de Fraude</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 1rem; position: relative; z-index: 1;">Análise completa e detalhada de confiabilidade para lojistas de veículos no Brasil</p>
+    </div>
+    """, unsafe_allow_html=True)
+
     # Inicialização do session state
     init_session_state()
     
     # Sidebar aprimorado
     with st.sidebar:
-        
+        # Logo BV oficial no topo
+        try:
+            st.markdown('<div class="sidebar-logo">', unsafe_allow_html=True)
+            st.image("assets/bv_logo_original.png", width=140)
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        except:
+            # Fallback caso não encontre a imagem
+            st.markdown("""
+            <div style='text-align: center; padding: 1rem; background: linear-gradient(135deg, #3B4FFF 0%, #00D4FF 100%); border-radius: 10px; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(59, 79, 255, 0.3);'>
+                <span style='font-size: 2.5rem; font-weight: 900; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.3);'>BV</span>
+                <div style='font-size: 0.8rem; color: white; margin-top: 0.5rem; opacity: 0.9; font-weight: 500;'>Sistema de Verificação</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("---")
+
         # Estatísticas da sessão
-        st.markdown("### 📊 Estatísticas da Sessão")
+        st.markdown("### Estatísticas da Sessão")
         if st.session_state.analysis_results:
             st.metric("Análises Realizadas", len(st.session_state.analysis_results))
         
         st.markdown("---")
         
-        # Legenda de cores
-        st.markdown("### 🎨 Legenda de Cores")
-        st.markdown("""
-        <div style='padding: 0.5rem; background: #d4edda; border-radius: 5px; margin: 0.2rem 0;'>🟢 Baixo Risco (0-24)</div>
-        <div style='padding: 0.5rem; background: #fff3cd; border-radius: 5px; margin: 0.2rem 0;'>🟡 Médio Risco (25-49)</div>
-        <div style='padding: 0.5rem; background: #f8d7da; border-radius: 5px; margin: 0.2rem 0;'>🟠 Alto Risco (50-74)</div>
-        <div style='padding: 0.5rem; background: #721c24; color: white; border-radius: 5px; margin: 0.2rem 0;'>🔴 Crítico (75-100)</div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("---")
-        
         # Informações do sistema
-        st.markdown("### ℹ️ Sistema BV")
+        st.markdown("### Sistema BV")
         st.info("""
         **Banco BV** - Sistema de Verificação de Fraude
         **Versão:** 2.1 Enhanced Integrated
@@ -816,7 +842,7 @@ def main():
         """)
 
     # Interface principal
-    st.markdown("## 🔍 Central de Verificação")
+    st.markdown("## Central de Verificação")
 
     # Aba principal
     tab1 = st.container()
@@ -843,7 +869,7 @@ def main():
             analyze_all = st.checkbox("Análise Completa", value=True)
         
         # Botões de ação organizados
-        st.markdown("### 🎯 Selecione as Verificações")
+        st.markdown("### Selecione as Verificações")
         
         # Primeira linha de checkboxes
         col1, col2, col3, col4 = st.columns(4)
@@ -851,22 +877,22 @@ def main():
         checks_to_perform = {}
         
         with col1:
-            checks_to_perform['validate'] = st.checkbox("✅ Validar CNPJ", value=True)
+            checks_to_perform['validate'] = st.checkbox("Validar CNPJ", value=True)
         with col2:
-            checks_to_perform['receita_federal'] = st.checkbox("🏢 Receita Federal", value=True)
+            checks_to_perform['receita_federal'] = st.checkbox("Receita Federal", value=True)
         with col3:
-            checks_to_perform['google_places'] = st.checkbox("📍 Google Places", value=True)
+            checks_to_perform['google_places'] = st.checkbox("Google Places", value=True)
         with col4:
-            checks_to_perform['jusbrasil'] = st.checkbox("⚖️ JusBrasil", value=True)
+            checks_to_perform['jusbrasil'] = st.checkbox("JusBrasil", value=True)
         
         # Segunda linha de checkboxes
         col5, col6, col7, col8 = st.columns(4)
         
         with col5:
-            checks_to_perform['social_media'] = st.checkbox("📱 Redes Sociais", value=True)
+            checks_to_perform['social_media'] = st.checkbox("Redes Sociais", value=True)
         
         # Botão principal de execução
-        if st.button("🚀 EXECUTAR ANÁLISE", use_container_width=True, type="primary"):
+        if st.button("EXECUTAR ANÁLISE", use_container_width=True, type="primary"):
             if cnpj_input:
                 checker = st.session_state.fraud_checker
                 
@@ -874,45 +900,103 @@ def main():
                 results_container = st.container()
                 
                 with results_container:
-                    st.markdown("## 📊 Resultados da Análise")
+                    st.markdown("## Resultados da Análise")
                     
                     # Validação
                     if checks_to_perform['validate']:
                         with st.spinner("Validando CNPJ..."):
                             is_valid = checker._validate_cnpj(cnpj_input)
                             formatted = checker._format_cnpj(cnpj_input)
-                            
+
                             if is_valid:
-                                st.success(f"✅ CNPJ Válido: {formatted}")
+                                st.success(f"CNPJ Válido: {formatted}")
                             else:
-                                st.error(f"❌ CNPJ Inválido: {cnpj_input}")
+                                st.error(f"CNPJ Inválido: {cnpj_input}")
                                 st.stop()
-                    
+
+                    # ANÁLISE CONSOLIDADA PRIMEIRO
+                    if analyze_all:
+                        with st.spinner("Executando análise completa integrada..."):
+                            result = run_async_operation(
+                                checker.comprehensive_check(cnpj_input, company_name)
+                            )
+                            st.session_state.analysis_results[f"{cnpj_input}_complete"] = result
+
+                            # Análise de confiança consolidada
+                            if "risk_analysis" in result:
+                                with st.expander("ANÁLISE DE CONFIANÇA CONSOLIDADA", expanded=True):
+                                    risk = result["risk_analysis"]
+
+                                    col1, col2, col3 = st.columns(3)
+
+                                    with col1:
+                                        score = risk.get("risk_score", 0)
+                                        # Inverter score para confiança (100 - risk_score)
+                                        confidence_score = 100 - score
+                                        fig = create_gauge_chart(confidence_score, "Score de Confiança Final")
+                                        st.plotly_chart(fig, use_container_width=True)
+
+                                    with col2:
+                                        st.markdown("#### Nível de Confiança")
+                                        level = risk.get("risk_level", "N/A")
+                                        if level == "BAIXO":  # Baixo risco = Alta confiança
+                                            st.markdown('<div class="success-card"><h2>ALTA CONFIANÇA</h2></div>', unsafe_allow_html=True)
+                                        elif level == "MÉDIO":
+                                            st.markdown('<div class="warning-card"><h2>MÉDIA CONFIANÇA</h2></div>', unsafe_allow_html=True)
+                                        elif level == "ALTO":
+                                            st.markdown('<div class="warning-card"><h2>BAIXA CONFIANÇA</h2></div>', unsafe_allow_html=True)
+                                        else:
+                                            st.markdown('<div class="danger-card"><h2>CONFIANÇA CRÍTICA</h2></div>', unsafe_allow_html=True)
+
+                                    with col3:
+                                        st.markdown("#### Recomendação")
+                                        st.info(risk.get("recommendation", "N/A"))
+
+                                        # Mostrar legenda apenas aqui
+                                        st.markdown("**Legenda de Confiança:**")
+                                        st.markdown("""
+                                        <div style='font-size: 0.8rem; margin-top: 1rem;'>
+                                        <div style='padding: 0.3rem; background: #d4edda; border-radius: 3px; margin: 0.1rem 0;'>Alta Confiança (76-100)</div>
+                                        <div style='padding: 0.3rem; background: #fff3cd; border-radius: 3px; margin: 0.1rem 0;'>Média Confiança (51-75)</div>
+                                        <div style='padding: 0.3rem; background: #f8d7da; border-radius: 3px; margin: 0.1rem 0;'>Baixa Confiança (26-50)</div>
+                                        <div style='padding: 0.3rem; background: #721c24; color: white; border-radius: 3px; margin: 0.1rem 0;'>Confiança Crítica (0-25)</div>
+                                        </div>
+                                        """, unsafe_allow_html=True)
+
+                                    # Fatores de risco
+                                    if risk.get("risk_factors"):
+                                        st.markdown("#### Fatores de Risco Identificados")
+                                        for factor in risk["risk_factors"]:
+                                            st.warning(f"• {factor}")
+
+                    st.markdown("---")
+                    st.markdown("### Detalhamento por Fonte")
+
                     # Receita Federal  
                     if checks_to_perform['receita_federal']:
-                        with st.spinner("🏢 Consultando Receita Federal..."):
+                        with st.spinner("Consultando Receita Federal..."):
                             result = run_async_operation(
                                 checker.verify_cnpj_status(cnpj_input)
                             )
                             st.session_state.analysis_results[f"{cnpj_input}_receita_federal"] = result
                             
-                            with st.expander("🏢 Dados da Receita Federal", expanded=True):
+                            with st.expander("Dados da Receita Federal", expanded=True):
                                 display_detailed_data(result, "Status Oficial")
                     
                     # Google Places
                     if checks_to_perform['google_places']:
-                        with st.spinner("📍 Consultando Google Places..."):
+                        with st.spinner("Consultando Google Places..."):
                             result = run_async_operation(
                                 checker.check_dealer_reputation(cnpj_input, company_name)
                             )
                             st.session_state.analysis_results[f"{cnpj_input}_google_places"] = result
                             
-                            with st.expander("📍 Análise de Reputação", expanded=True):
+                            with st.expander("Análise de Reputação", expanded=True):
                                 display_detailed_data(result, "Reputação Online")
                     
                     # Análise Criminal JusBrasil
                     if checks_to_perform['jusbrasil']:
-                        with st.spinner("🏛️ Consultando processos criminais no JusBrasil..."):
+                        with st.spinner("Consultando processos criminais no JusBrasil..."):
                             jusbrasil_service = st.session_state.jusbrasil_service
                             
                             # Análise de risco criminal
@@ -924,67 +1008,26 @@ def main():
                             
                             st.session_state.analysis_results[f"{cnpj_input}_jusbrasil"] = criminal_analysis
                             
-                            with st.expander("🏛️ Análise Criminal - JusBrasil", expanded=True):
+                            with st.expander("Análise Criminal - JusBrasil", expanded=True):
                                 display_detailed_data(criminal_analysis, "JusBrasil Criminal")
                     
                     # Análise de Redes Sociais
                     if checks_to_perform['social_media']:
-                        with st.spinner("📱 Analisando presença em redes sociais..."):
+                        with st.spinner("Analisando presença em redes sociais..."):
                             result = run_async_operation(
                                 checker.check_social_media(cnpj_input, company_name)
                             )
                             st.session_state.analysis_results[f"{cnpj_input}_social_media"] = result
                             
-                            with st.expander("📱 Análise de Redes Sociais", expanded=True):
+                            with st.expander("Análise de Redes Sociais", expanded=True):
                                 display_detailed_data(result, "Redes Sociais")
                     
-                    # Análise Completa Integrada
-                    if analyze_all:
-                        with st.spinner("🔍 Executando análise completa integrada..."):
-                            result = run_async_operation(
-                                checker.comprehensive_check(cnpj_input, company_name)
-                            )
-                            st.session_state.analysis_results[f"{cnpj_input}_complete"] = result
-                            
-                            # Análise de risco consolidada
-                            if "risk_analysis" in result:
-                                with st.expander("🎯 Análise de Risco Consolidada", expanded=True):
-                                    risk = result["risk_analysis"]
-                                    
-                                    col1, col2, col3 = st.columns(3)
-                                    
-                                    with col1:
-                                        score = risk.get("risk_score", 0)
-                                        fig = create_gauge_chart(score, "Score de Risco Final")
-                                        st.plotly_chart(fig, use_container_width=True)
-                                    
-                                    with col2:
-                                        st.markdown("#### 📊 Nível de Risco")
-                                        level = risk.get("risk_level", "N/A")
-                                        if level == "BAIXO":
-                                            st.markdown('<div class="success-card"><h2>✅ BAIXO</h2></div>', unsafe_allow_html=True)
-                                        elif level == "MÉDIO":
-                                            st.markdown('<div class="warning-card"><h2>⚠️ MÉDIO</h2></div>', unsafe_allow_html=True)
-                                        elif level == "ALTO":
-                                            st.markdown('<div class="warning-card"><h2>🟠 ALTO</h2></div>', unsafe_allow_html=True)
-                                        else:
-                                            st.markdown('<div class="danger-card"><h2>🔴 CRÍTICO</h2></div>', unsafe_allow_html=True)
-                                    
-                                    with col3:
-                                        st.markdown("#### 💡 Recomendação")
-                                        st.info(risk.get("recommendation", "N/A"))
-                                    
-                                    # Fatores de risco
-                                    if risk.get("risk_factors"):
-                                        st.markdown("#### 🚨 Fatores de Risco Identificados")
-                                        for factor in risk["risk_factors"]:
-                                            st.warning(f"• {factor}")
-                    
+                    # Análise consolidada já foi movida para o topo
                     # Botão para baixar relatório
                     st.markdown("---")
                     col1, col2 = st.columns(2)
                     with col1:
-                        if st.button("💾 Salvar Relatório JSON", use_container_width=True):
+                        if st.button("Salvar Relatório JSON", use_container_width=True):
                             # Consolidar todos os resultados
                             full_report = {
                                 "cnpj": cnpj_input,
@@ -993,28 +1036,27 @@ def main():
                                 "results": st.session_state.analysis_results
                             }
                             st.download_button(
-                                label="📥 Baixar JSON",
+                                label="Baixar JSON",
                                 data=json.dumps(full_report, indent=2, ensure_ascii=False),
                                 file_name=f"analise_{cnpj_input}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
                                 mime="application/json"
                             )
                     
                     with col2:
-                        if st.button("🔄 Nova Análise", use_container_width=True):
+                        if st.button("Nova Análise", use_container_width=True):
                             st.rerun()
             
             else:
-                st.error("⚠️ Por favor, digite um CNPJ válido")
+                st.error("Por favor, digite um CNPJ válido")
 
     # Footer BV
     st.markdown("---")
     st.markdown("""
     <div class='bv-footer'>
         <div style='text-align: center;'>
-            <span class="bv-logo" style="font-size: 1.5rem; margin-bottom: 1rem;">BV</span>
-            <h3>Sistema de Verificação de Fraude v2.1 Integrated</h3>
-            <p style='font-size: 0.9rem; opacity: 0.8;'>© 2025 Banco BV - Desenvolvido para máxima segurança em transações automotivas</p>
-            <p style='font-size: 0.8rem; opacity: 0.6; margin-top: 1rem;'>Conheça o banco que tem crédito para todas as suas versões.</p>
+            <h3>Sistema de Verificação de Fraude v2.2 Integrated</h3>
+            <p style='font-size: 0.9rem;'>© 2025 Banco BV - Desenvolvido para máxima segurança em transações automotivas</p>
+            <p style='font-size: 0.8rem; margin-top: 1rem;'>Conheça o banco que tem crédito para todas as suas versões.</p>
         </div>
     </div>
     """, unsafe_allow_html=True)
