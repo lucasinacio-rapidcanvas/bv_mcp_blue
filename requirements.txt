@@ -15,9 +15,22 @@ python-dotenv>=1.0.0
 loguru>=0.7.0
 
 # Interface Web
-streamlit>=1.28.0
+streamlit==1.48.0
 plotly>=5.15.0
 pandas>=2.0.0
+
+# PDF Generation
+reportlab>=4.0.0
+matplotlib>=3.7.0
+
+# HTTP requests
+requests>=2.31.0
+
+# Excel file processing
+openpyxl>=3.1.0
+
+# Google News para busca de notícias
+GoogleNews>=1.6.0
 
 # Opcional para desenvolvimento
 black>=23.0.0

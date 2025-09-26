@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Enhanced Dealer Fraud Checker - Versão com APIs Reais Integradas
-Integra serviços da Receita Federal, Google Places e JusBrasil
+Integra serviços da Receita Federal, Google Places e redes sociais
 """
 
 import asyncio
@@ -15,8 +15,9 @@ warnings.filterwarnings('ignore')
 # Importa os serviços reais
 from receita_federal_service import ReceitaFederalService
 from google_places_service import GooglePlacesService
-from jusbrasil_service import JusBrasilService
 from social_media_service import SocialMediaService
+from reclame_aqui_service import ReclameAquiService
+from gpt_search_service import GPTSearchService
 
 
 class EnhancedDealerFraudChecker:
@@ -28,8 +29,9 @@ class EnhancedDealerFraudChecker:
         """Inicializa todos os serviços"""
         self.rf_service = ReceitaFederalService()
         self.gplaces_service = GooglePlacesService()
-        self.jusbrasil_service = JusBrasilService()
         self.social_service = SocialMediaService()
+        self.reclame_aqui_service = ReclameAquiService()
+        self.gpt_service = GPTSearchService()
         
         # Configurações
         self.system_name = "Enhanced Dealer Fraud Checker v2.1"
@@ -133,98 +135,71 @@ class EnhancedDealerFraudChecker:
             }
     
     async def check_dealer_reputation(self, cnpj: str, company_name: str = None) -> Dict[str, Any]:
-        """
-        Verifica reputação online usando Google Places
-        """
-        try:
-            if not self._validate_cnpj(cnpj):
-                return {
-                    'status': 'error',
-                    'error': 'CNPJ inválido',
-                    'cnpj': cnpj,
-                    'query_date': datetime.now().isoformat()
-                }
-            
-            # Se não tem nome da empresa, busca na RF primeiro
-            if not company_name:
-                rf_data = self.rf_service.fetch_cnpj_data(cnpj)
-                if 'error' not in rf_data:
-                    company_name = rf_data.get('razao_social') or rf_data.get('nome_fantasia')
-                    company_address = rf_data.get('endereco_completo')
-                else:
-                    company_address = None
-            else:
-                company_address = None
-            
-            if not company_name:
-                return {
-                    'status': 'error',
-                    'error': 'Nome da empresa não disponível',
-                    'cnpj': self._format_cnpj(cnpj),
-                    'query_date': datetime.now().isoformat()
-                }
-            
-            # Busca no Google Places
-            places_data = self.gplaces_service.search_place(
-                company_name=company_name,
-                address=company_address,
-                cnpj=cnpj
-            )
-            
-            if 'error' in places_data:
-                # Se não encontrar no Google, retorna dados básicos
-                return {
-                    'status': 'warning',
-                    'company_name': company_name,
-                    'cnpj': self._format_cnpj(cnpj),
-                    'reputation_score': 'N/A',
-                    'google_rating': 'N/A',
-                    'reclame_aqui_score': 'N/A',
-                    'complaint_count': 'N/A',
-                    'business_size': 'N/A',
-                    'main_issues': ['Sem presença online significativa'],
-                    'red_flags': ['Empresa não encontrada em plataformas de avaliação'],
-                    'sources_checked': ['Google Places'],
-                    'reputation_summary': 'Empresa com presença online limitada ou inexistente.',
-                    'query_date': datetime.now().isoformat(),
-                    'data_source': 'Google Places API'
-                }
-            
-            # Calcula score de reputação baseado nos dados do Google
-            reputation_score = self._calculate_reputation_score(places_data)
-            
-            # Monta resposta estruturada
-            reputation_data = {
-                'status': 'success',
-                'company_name': places_data.get('name', company_name),
-                'cnpj': self._format_cnpj(cnpj),
-                'reputation_score': reputation_score,
-                'google_rating': places_data.get('g_rating', 'N/A'),
-                'google_reviews_count': places_data.get('g_user_ratings_total', 0),
-                'business_status': places_data.get('business_status', 'UNKNOWN'),
-                'complaint_count': len(places_data.get('g_common_complaints', [])),
-                'main_issues': places_data.get('g_common_complaints', []),
-                'red_flags': places_data.get('g_risk_factors', []),
-                'sources_checked': ['Google Places'],
-                'reputation_summary': self._generate_reputation_summary(places_data, reputation_score),
-                'contact_info': {
-                    'phone': places_data.get('g_phone', 'N/A'),
-                    'website': places_data.get('g_website', 'N/A'),
-                    'address': places_data.get('formatted_address', 'N/A')
-                },
-                'recent_reviews': places_data.get('g_recent_reviews', []),
-                'query_date': datetime.now().isoformat(),
-                'data_source': places_data.get('data_source', 'Google Places API')
+        """Verifica a reputação geral do lojista em sites como Reclame Aqui."""
+
+        if not self._validate_cnpj(cnpj):
+            return {
+                "error": "CNPJ inválido",
+                "cnpj_provided": cnpj,
+                "status": "error"
             }
-            
-            return reputation_data
-            
+
+        formatted_cnpj = self._format_cnpj(cnpj)
+        search_terms = f'CNPJ {formatted_cnpj}'
+        if company_name:
+            search_terms += f' "{company_name}"'
+
+        prompt = f"""
+Analise a reputação da empresa CNPJ {formatted_cnpj} como lojista/concessionária de veículos.
+
+BUSCAR INFORMAÇÕES SOBRE:
+• Reclamações de clientes (Reclame Aqui, Facebook, Instagram e Google Reviews)
+• Problemas específicos com veículos (documentação, garantias, fraudes)
+• Perfil da empresa (porte, segmento, estrutura)
+• Indicadores de risco ou confiabilidade
+• Utilize apenas dados obtidos, evite suposições
+
+RETORNE JSON:
+{{
+  "cnpj": "{formatted_cnpj}",
+  "company_name": "nome da empresa",
+  "reputation_summary": "resumo da reputação",
+  "reclame_aqui_score": "nota ou N/A",
+  "google_rating": "avaliação ou N/A",
+  "complaint_count": "número de reclamações ou N/A",
+  "main_issues": ["problema1", "problema2"],
+  "business_size": "pequena/média/grande ou N/A",
+  "red_flags": ["alerta1", "alerta2"],
+  "reputation_score": "0-100",
+  "sources_checked": ["fonte1", "fonte2"]
+}}
+"""
+
+        try:
+            result = await self._make_search_request(prompt)
+
+            # Tenta parsear como JSON, se não conseguir retorna texto
+            try:
+                json_content = self._extract_json_from_response(result)
+                json_result = json.loads(json_content)
+                # Valida resposta JSON
+                validated_result = self._validate_json_response(json_result, "reputation")
+                return validated_result
+            except (json.JSONDecodeError, ValueError):
+                return {
+                    "cnpj": formatted_cnpj,
+                    "company_name": company_name,
+                    "raw_response": result,
+                    "status": "success_text",
+                    "query_date": datetime.now().isoformat()
+                }
+
         except Exception as e:
             return {
-                'status': 'error',
-                'error': f'Erro na verificação de reputação: {str(e)}',
-                'cnpj': self._format_cnpj(cnpj),
-                'query_date': datetime.now().isoformat()
+                "cnpj": formatted_cnpj,
+                "error": str(e),
+                "status": "error",
+                "query_date": datetime.now().isoformat()
             }
     
     async def check_social_media(self, cnpj: str, company_name: str = None) -> Dict[str, Any]:
@@ -262,7 +237,7 @@ class EnhancedDealerFraudChecker:
                 social_data['query_date'] = datetime.now().isoformat()
             
             return social_data
-            
+
         except Exception as e:
             return {
                 'status': 'error',
@@ -271,9 +246,9 @@ class EnhancedDealerFraudChecker:
                 'query_date': datetime.now().isoformat()
             }
 
-    async def check_legal_issues(self, cnpj: str, company_name: str = None) -> Dict[str, Any]:
+    async def check_reclame_aqui(self, cnpj: str, company_name: str = None) -> Dict[str, Any]:
         """
-        Verifica questões legais usando JusBrasil
+        Verifica reputação no Reclame Aqui
         """
         try:
             if not self._validate_cnpj(cnpj):
@@ -283,60 +258,33 @@ class EnhancedDealerFraudChecker:
                     'cnpj': cnpj,
                     'query_date': datetime.now().isoformat()
                 }
-            
-            # Busca processos criminais
-            criminal_analysis = self.jusbrasil_service.analyze_criminal_risk(cnpj)
-            
-            # Busca detalhes dos processos
-            process_details = self.jusbrasil_service.get_process_details(cnpj)
-            
-            # Categoriza processos por tipo
-            criminal_cases = []
-            civil_cases = []
-            investigations = []
-            sanctions = []
-            
-            for process in process_details:
-                process_type = process.get('tipo_processo', '').lower()
-                process_info = f"{process.get('numero_processo', 'N/A')} - {process.get('forum', 'N/A')}"
-                
-                if 'criminal' in process_type or 'penal' in process_type:
-                    criminal_cases.append(process_info)
-                else:
-                    civil_cases.append(process_info)
-            
-            # Monta resposta estruturada
-            legal_data = {
-                'status': 'success',
-                'cnpj': self._format_cnpj(cnpj),
-                'risk_level': criminal_analysis.get('risk_level', 'INDETERMINADO'),
-                'risk_score': criminal_analysis.get('risk_score', 0),
-                'legal_summary': criminal_analysis.get('recommendation', 'N/A'),
-                'total_processes': criminal_analysis.get('total_processos', 0),
-                'active_processes': criminal_analysis.get('processos_ativos', 0),
-                'recent_processes': criminal_analysis.get('processos_recentes', 0),
-                'criminal_cases': criminal_cases[:5],  # Limita a 5
-                'civil_cases': civil_cases[:5],        # Limita a 5
-                'investigations': investigations,
-                'sanctions': sanctions,
-                'crime_types': criminal_analysis.get('tipos_crime', []),
-                'courts': criminal_analysis.get('tribunais', []),
-                'fraud_indicators': self._extract_fraud_indicators(criminal_analysis),
-                'sources_found': ['JusBrasil'],
-                'query_date': datetime.now().isoformat(),
-                'data_source': criminal_analysis.get('data_source', 'JusBrasil API')
-            }
-            
-            return legal_data
-            
+
+            # Se não tem nome da empresa, busca na RF primeiro
+            if not company_name:
+                rf_data = self.rf_service.fetch_cnpj_data(cnpj)
+                if 'error' not in rf_data:
+                    company_name = rf_data.get('razao_social') or rf_data.get('nome_fantasia')
+
+            # Análise no Reclame Aqui
+            reclame_data = self.reclame_aqui_service.analyze_company_reputation(
+                cnpj, company_name
+            )
+
+            # Adiciona campos padronizados se necessário
+            if reclame_data.get('status') == 'success':
+                reclame_data['cnpj'] = self._format_cnpj(cnpj)
+                reclame_data['query_date'] = datetime.now().isoformat()
+
+            return reclame_data
+
         except Exception as e:
             return {
                 'status': 'error',
-                'error': f'Erro na verificação legal: {str(e)}',
+                'error': f'Erro na verificação do Reclame Aqui: {str(e)}',
                 'cnpj': self._format_cnpj(cnpj),
                 'query_date': datetime.now().isoformat()
             }
-    
+
     async def comprehensive_check(self, cnpj: str, company_name: str = None) -> Dict[str, Any]:
         """
         Análise completa integrando todos os serviços
@@ -353,17 +301,17 @@ class EnhancedDealerFraudChecker:
             # Executa todas as verificações em paralelo
             rf_task = self.verify_cnpj_status(cnpj)
             reputation_task = self.check_dealer_reputation(cnpj, company_name)
-            legal_task = self.check_legal_issues(cnpj, company_name)
             social_task = self.check_social_media(cnpj, company_name)
-            
+            reclame_task = self.check_reclame_aqui(cnpj, company_name)
+
             # Aguarda todas as verificações
-            rf_data, reputation_data, legal_data, social_data = await asyncio.gather(
-                rf_task, reputation_task, legal_task, social_task
+            rf_data, reputation_data, social_data, reclame_data = await asyncio.gather(
+                rf_task, reputation_task, social_task, reclame_task
             )
-            
+
             # Análise consolidada de risco
             risk_analysis = self._calculate_consolidated_risk(
-                rf_data, reputation_data, legal_data, social_data
+                rf_data, reputation_data, social_data, reclame_data
             )
             
             # Monta resposta completa
@@ -378,8 +326,8 @@ class EnhancedDealerFraudChecker:
                 },
                 'receita_federal': rf_data,
                 'reputation_analysis': reputation_data,
-                'legal_analysis': legal_data,
                 'social_media_analysis': social_data,
+                'reclame_aqui_analysis': reclame_data,
                 'risk_analysis': risk_analysis,
                 'query_date': datetime.now().isoformat(),
                 'system_version': self.system_name
@@ -450,81 +398,65 @@ class EnhancedDealerFraudChecker:
         else:
             return f"Reputação preocupante com rating baixo ou ausência de presença online significativa."
     
-    def _extract_fraud_indicators(self, criminal_analysis: Dict[str, Any]) -> List[str]:
-        """Extrai indicadores específicos de fraude dos dados criminais"""
-        indicators = []
-        
-        crime_types = criminal_analysis.get('tipos_crime', [])
-        fraud_keywords = ['fraude', 'estelionato', 'lavagem', 'sonegação', 'fiscal']
-        
-        for crime_type in crime_types:
-            for keyword in fraud_keywords:
-                if keyword.lower() in crime_type.lower():
-                    indicators.append(f"Processo relacionado a {crime_type}")
-                    break
-        
-        if criminal_analysis.get('processos_ativos', 0) > 0:
-            indicators.append("Processos criminais ativos")
-        
-        if criminal_analysis.get('risk_level') in ['ALTO', 'CRÍTICO']:
-            indicators.append("Alto risco criminal identificado")
-        
-        return indicators
-    
-    def _calculate_consolidated_risk(self, rf_data: Dict, reputation_data: Dict, legal_data: Dict, social_data: Dict) -> Dict[str, Any]:
+    def _calculate_consolidated_risk(self, rf_data: Dict, reputation_data: Dict, social_data: Dict, reclame_data: Dict = None) -> Dict[str, Any]:
         """Calcula risco consolidado baseado em todas as análises"""
         total_score = 0
         risk_factors = []
-        
-        # Score da Receita Federal (peso 25%)
+
+        # Score da Receita Federal (peso 30%)
         if rf_data.get('status') == 'success':
             rf_risk_indicators = rf_data.get('red_flags', [])
             rf_score = min(len(rf_risk_indicators) * 15, 100)
-            total_score += rf_score * 0.25
-            
+            total_score += rf_score * 0.30
+
             if rf_risk_indicators:
                 risk_factors.extend(rf_risk_indicators[:3])  # Top 3
         else:
-            total_score += 50 * 0.25  # Score neutro se erro
+            total_score += 50 * 0.30  # Score neutro se erro
             risk_factors.append("Dados da Receita Federal indisponíveis")
-        
-        # Score de reputação (peso 30%)
+
+        # Score de reputação Google Places (peso 25%)
         if reputation_data.get('status') in ['success', 'warning']:
             rep_score = reputation_data.get('reputation_score', 50)
             if rep_score == 'N/A':
                 rep_score = 60
-            total_score += rep_score * 0.30
-            
+            total_score += rep_score * 0.25
+
             rep_red_flags = reputation_data.get('red_flags', [])
             if rep_red_flags:
                 risk_factors.extend(rep_red_flags[:2])  # Top 2
         else:
-            total_score += 60 * 0.30  # Score neutro se erro
+            total_score += 60 * 0.25  # Score neutro se erro
             risk_factors.append("Dados de reputação indisponíveis")
-        
-        # Score legal (peso 25%)
-        if legal_data.get('status') == 'success':
-            legal_score = legal_data.get('risk_score', 0)
-            total_score += legal_score * 0.25
-            
-            fraud_indicators = legal_data.get('fraud_indicators', [])
-            if fraud_indicators:
-                risk_factors.extend(fraud_indicators[:2])  # Top 2
-        else:
-            total_score += 30 * 0.25  # Score baixo se erro (benefício da dúvida)
-            risk_factors.append("Dados legais indisponíveis")
-        
+
         # Score de redes sociais (peso 20%)
         if social_data.get('status') in ['success', 'warning']:
             social_score = social_data.get('social_presence_score', 50)
             total_score += social_score * 0.20
-            
+
             social_red_flags = social_data.get('red_flags', [])
             if social_red_flags:
                 risk_factors.extend(social_red_flags[:2])  # Top 2
         else:
             total_score += 60 * 0.20  # Score neutro se erro
             risk_factors.append("Dados de redes sociais indisponíveis")
+
+        # Score do Reclame Aqui (peso 25%)
+        if reclame_data and reclame_data.get('status') in ['success', 'warning']:
+            if reclame_data.get('profile_exists'):
+                reclame_risk_score = reclame_data.get('risk_analysis', {}).get('risk_score', 50)
+                total_score += reclame_risk_score * 0.25
+
+                reclame_red_flags = reclame_data.get('risk_analysis', {}).get('risk_factors', [])
+                if reclame_red_flags:
+                    risk_factors.extend(reclame_red_flags[:2])  # Top 2
+            else:
+                # Sem perfil no Reclame Aqui - score neutro
+                total_score += 50 * 0.25
+                risk_factors.append("Empresa não encontrada no Reclame Aqui")
+        else:
+            total_score += 60 * 0.25  # Score neutro se erro
+            risk_factors.append("Dados do Reclame Aqui indisponíveis")
         
         # Arredonda score final
         final_score = round(total_score)
@@ -563,6 +495,78 @@ class EnhancedDealerFraudChecker:
             'next_steps': next_steps,
             'analysis_date': datetime.now().isoformat()
         }
+
+    async def _make_search_request(self, prompt: str) -> str:
+        """Faz uma requisição de busca usando GPT"""
+        try:
+            response = self.gpt_service.client.chat.completions.create(
+                model=self.gpt_service.model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "Você é um especialista em análise de reputação de empresas brasileiras que fornece informações precisas baseadas em pesquisa real."
+                    },
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                temperature=0.1,
+                max_tokens=1500
+            )
+            return response.choices[0].message.content.strip()
+        except Exception as e:
+            raise Exception(f"Erro na requisição GPT: {str(e)}")
+
+    def _extract_json_from_response(self, response: str) -> str:
+        """Extrai JSON da resposta do GPT"""
+        # Remove markdown se presente
+        response = response.strip()
+        if response.startswith('```json'):
+            response = response.replace('```json', '').replace('```', '').strip()
+        elif response.startswith('```'):
+            response = response.replace('```', '').strip()
+
+        # Tenta encontrar o JSON na resposta
+        start_idx = response.find('{')
+        end_idx = response.rfind('}') + 1
+
+        if start_idx != -1 and end_idx > start_idx:
+            return response[start_idx:end_idx]
+
+        return response
+
+    def _validate_json_response(self, json_data: Dict[str, Any], response_type: str) -> Dict[str, Any]:
+        """Valida e sanitiza a resposta JSON"""
+        if response_type == "reputation":
+            # Garante campos obrigatórios
+            required_fields = {
+                'cnpj': json_data.get('cnpj', 'N/A'),
+                'company_name': json_data.get('company_name', 'N/A'),
+                'reputation_summary': json_data.get('reputation_summary', 'Análise não disponível'),
+                'reclame_aqui_score': json_data.get('reclame_aqui_score', 'N/A'),
+                'google_rating': json_data.get('google_rating', 'N/A'),
+                'complaint_count': json_data.get('complaint_count', 'N/A'),
+                'main_issues': json_data.get('main_issues', []),
+                'business_size': json_data.get('business_size', 'N/A'),
+                'red_flags': json_data.get('red_flags', []),
+                'reputation_score': json_data.get('reputation_score', 0),
+                'sources_checked': json_data.get('sources_checked', ['GPT Search']),
+                'status': 'success',
+                'query_date': datetime.now().isoformat()
+            }
+
+            # Valida o score de reputação
+            try:
+                score = int(required_fields['reputation_score'])
+                if score < 0 or score > 100:
+                    required_fields['reputation_score'] = 50  # Valor padrão
+            except (ValueError, TypeError):
+                required_fields['reputation_score'] = 50
+
+            return required_fields
+
+        return json_data
 
 
 # Funções assíncronas para compatibilidade

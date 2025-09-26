@@ -25,53 +25,64 @@ python social_media_service.py
 python google_places_service.py
 ```
 
-## Core Architecture v2.1
+## Core Architecture v2.2
 
 **Main Application:**
-- `app_enhanced_integrated.py`: Streamlit web interface (primary)
+- `app.py`: Streamlit web interface (primary)
 - `enhanced_fraud_checker.py`: Integrated fraud analysis system
 - `run_streamlit.py`: Application launcher
 
 **Service Modules:**
 - `receita_federal_service.py`: Official company data from Receita Federal
 - `google_places_service.py`: Business reputation and location data
-- `jusbrasil_service.py`: Legal issues and criminal background
 - `social_media_service.py`: Social media presence analysis (Facebook, Instagram, LinkedIn)
+- `vehicle_owner_service.py`: Vehicle owner consultation service
+- `rapid_canvas_service.py`: Rapid Canvas API integration
+- `artifact_processor.py`: Artifact data processing and analysis
 
 **Analysis Features:**
 1. **CNPJ Validation** - Brazilian algorithm with check digits
 2. **Official Status** - Receita Federal company verification
 3. **Reputation Analysis** - Google Places rating and reviews
-4. **Legal Issues** - JusBrasil criminal and civil processes
-5. **Social Media** - Facebook, Instagram presence and activity
-6. **Risk Consolidation** - Weighted scoring system (0-100)
+4. **Social Media** - Facebook, Instagram presence and activity
+5. **Vehicle Owner Consultation** - Vehicle plate lookup (API permissions required)
+6. **Artifact Analysis** - Rapid Canvas integration for data processing
+7. **Risk Consolidation** - Weighted scoring system (0-100)
 
 **Key Implementation:**
 - Real-time API integration (no simulated data)
 - Async operations for parallel processing
 - Risk scoring with weighted factors:
-  - Receita Federal: 25%
-  - Reputation: 30%  
-  - Legal Issues: 25%
-  - Social Media: 20%
+  - Receita Federal: 35%
+  - Reputation: 40%
+  - Social Media: 25%
 - Streamlit interface with expandable sections
 - Human-friendly status translations
 - Visual risk indicators with gauges and color coding
 
 **Interface Features:**
-- Single-page verification workflow
+- Multi-tab interface (Proposals History, CNPJ Verification, Vehicle Consultation, Artifact Analysis)
 - Checkbox selection for analysis modules
 - Expandable result sections
 - Risk consolidation with recommendations
 - Business status humanization (OPERATIONAL → 🟢 Funcionando)
-- Export functionality (JSON reports)
+- Export functionality (PDF reports)
+- Rapid Canvas artifact management and download
+- Data processing and analysis preview
 
 ## Current Status
 
-**Version:** 2.1 Enhanced Integrated
-**Status:** Production Ready
-**Interface:** Streamlit Web App
-**APIs:** All real-time integrations active
+**Version:** 2.2 Enhanced Integrated + Rapid Canvas
+**Status:** Production Ready with New Features
+**Interface:** Streamlit Web App (4 tabs)
+**APIs:** All real-time integrations active + Rapid Canvas integration
+
+**New Features:**
+- Rapid Canvas API integration for artifact management
+- Automatic data processing and analysis
+- CSV/Excel file preview and download
+- Enhanced data analysis with trend detection
+- Proposal data processing and risk analysis
 
 [byterover-mcp]
 
